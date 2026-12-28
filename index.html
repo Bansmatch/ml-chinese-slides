@@ -6,22 +6,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ML 中文講義" />
-  <title>機器學習中文講義翻頁閱讀器（W9–W17）</title>
+  <title>機器學習中文講義翻頁閱讀器（原版排版＋白話解釋＋互動動畫）</title>
   <style>
     :root {
-      --bg: #f1f5f9; --card: #ffffff; --fg: #0f172a; --muted: #64748b;
-      --border: #cbd5e1; --blue: #2563eb;
+      --bg: #f1f5f9; --card: #ffffff; --sub: #f8fafc; --fg: #0f172a; --muted: #64748b;
+      --border: #cbd5e1; --blue: #2563eb; --orange: #ea580c; --green: #16a34a;
+      --exp-bg: #eff6ff; --exp-bd: #bfdbfe; --exp-fg: #1e3a8a;
       --note-bg: #fffbeb; --note-bd: #fcd34d; --note-fg: #78350f;
     }
     html.dark {
-      --bg: #090b10; --card: #11151d; --fg: #f1f5f9; --muted: #94a3b8;
-      --border: #273043; --blue: #4379f6;
+      --bg: #090b10; --card: #11151d; --sub: #0b0d13; --fg: #f1f5f9; --muted: #94a3b8;
+      --border: #273043; --blue: #4379f6; --orange: #fb923c; --green: #4ade80;
+      --exp-bg: rgba(37, 99, 235, 0.14); --exp-bd: rgba(59, 130, 246, 0.35); --exp-fg: #bfdbfe;
       --note-bg: #17130b; --note-bd: rgba(245, 158, 11, 0.35); --note-fg: #fde68a;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
-      background: var(--bg); color: var(--fg); line-height: 1.45;
+      background: var(--bg); color: var(--fg); line-height: 1.5;
     }
     .header {
       position: sticky; top: 0; z-index: 30; background: var(--bg);
@@ -38,11 +40,12 @@
     .tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
     .btn {
       padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      border: 1px solid var(--border); background: var(--card); color: var(--fg); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .main { max-width: 1120px; margin: 14px auto 32px; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
+    .main { max-width: 1120px; margin: 14px auto 36px; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
     .nav-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px;
@@ -51,38 +54,32 @@
     .progress-fill { height: 100%; background: var(--blue); transition: width 0.2s ease; }
     .jump-input { width: 54px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); text-align: center; font-weight: 600; }
 
-    /* True 16:9 PowerPoint Slide Canvas */
     .pptx-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      container-type: inline-size;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #ffffff; color: #111827;
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      container-type: inline-size; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
-    .pptx-el {
-      position: absolute;
-      overflow: hidden;
-      word-break: break-word;
-    }
-    .pptx-p {
-      margin: 0 0 0.22em 0;
-      line-height: 1.32;
-      white-space: pre-wrap;
-    }
-    .pptx-img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .pptx-tbl {
-      width: 100%; height: 100%; border-collapse: collapse; font-size: 1.15cqw; background: #fff; color: #111827;
-    }
+    .pptx-el { position: absolute; overflow: hidden; word-break: break-word; }
+    .pptx-p { margin: 0 0 0.22em 0; line-height: 1.32; white-space: pre-wrap; }
+    .pptx-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .pptx-tbl { width: 100%; height: 100%; border-collapse: collapse; font-size: 1.15cqw; background: #fff; color: #111827; }
     .pptx-tbl td { border: 1px solid #cbd5e1; padding: 0.3cqw 0.5cqw; vertical-align: middle; }
     .pptx-tbl tr:first-child td { background: #f1f5f9; font-weight: 700; }
 
+    .exp-box {
+      background: var(--exp-bg); border: 1px solid var(--exp-bd); color: var(--exp-fg);
+      border-radius: 12px; padding: 13px 16px; font-size: 14px;
+    }
+    .anim-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .anim-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .anim-canvas-wrap {
+      width: 100%; height: 220px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--sub); overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
     .note-box { background: var(--note-bg); border: 1px solid var(--note-bd); color: var(--note-fg); border-radius: 12px; padding: 14px; font-size: 13.5px; white-space: pre-wrap; }
   </style>
 </head>
@@ -90,7 +87,7 @@
   <header class="header">
     <div class="wrap">
       <div class="top-row">
-        <h1 class="title">機器學習中文講義翻頁閱讀器（原版排版 · W9–W17）</h1>
+        <h1 class="title">機器學習中文講義翻頁閱讀器（原版排版＋白話解釋動畫）</h1>
         <button id="themeBtn" class="btn" style="padding:5px 10px;font-size:12px;">🌗 外框主題</button>
       </div>
       <div id="tabs" class="tabs"></div>
@@ -113,6 +110,23 @@
     <div class="progress-track"><div id="progFill" class="progress-fill" style="width:0%"></div></div>
 
     <div id="pptxStage" class="pptx-stage"></div>
+
+    <div id="expBox" class="exp-box"></div>
+
+    <div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <strong id="animTitle" style="font-size:14px;">🎬 本頁對應演算法動畫</strong>
+          <span id="animSub" style="font-size:12px;color:var(--muted);margin-left:8px;"></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="animPlayBtn" class="btn" style="padding:4px 10px;font-size:12px;">⏸ 暫停動畫</button>
+          <a id="fullAppLink" href="https://bansmatch.github.io/pr-final-study/ml/" target="_blank" class="btn btn-primary" style="padding:4px 10px;font-size:12px;">開啟完整互動＋題庫 →</a>
+        </div>
+      </div>
+      <div class="anim-canvas-wrap"><canvas id="miniCanvas"></canvas></div>
+    </div>
+
     <div id="noteBox" class="note-box" style="display:none;"></div>
   </main>
 
@@ -127,6 +141,16 @@ document.documentElement.classList.toggle('dark', userDark);
 document.getElementById('themeBtn').onclick = () => {
   userDark = !userDark;
   document.documentElement.classList.toggle('dark', userDark);
+};
+
+const UNIT_META = {
+  kmeans: { title: 'K-means 分群動畫', sub: '循環：指派最近中心 → 更新群平均值' },
+  dbscan: { title: 'DBSCAN 密度分群動畫', sub: 'eps 掃描鄰居 → 核心點擴張、孤立點標 -1' },
+  knnsvm: { title: 'KNN 投票 & SVM 最大邊界動畫', sub: '找最近 K 個鄰居投票 / 最大化 Margin' },
+  ensemble: { title: 'Bagging (OOB) & Boosting 動畫', sub: '平行 Bootstrap 抽樣 vs 循序加重錯題' },
+  dt: { title: '決策樹分裂動畫', sub: '依 Gini / 資訊增益率切出垂直／水平門檻' },
+  lr: { title: 'Sigmoid 邏輯斯迴歸動畫', sub: '線性組合通過 Sigmoid 壓縮成 (0,1) 機率' },
+  nb: { title: 'GaussianNB 高斯分布 & RFE 動畫', sub: '比較兩類常態鐘形分布機率高低' },
 };
 
 function renderTabs() {
@@ -144,6 +168,10 @@ function renderTabs() {
 function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+
+let currentAnimUnit = 'dt';
+let animTick = 0;
+let animPaused = false;
 
 function renderSlide() {
   const deck = decks[curDeckIdx];
@@ -179,25 +207,144 @@ function renderSlide() {
   });
   stage.innerHTML = html;
 
+  document.getElementById('expBox').innerHTML = `<strong>💡 這一頁在講什麼？</strong><div style="margin-top:4px;">${esc(sl.exp || '')}</div>`;
+
+  currentAnimUnit = sl.unit || 'dt';
+  const meta = UNIT_META[currentAnimUnit] || UNIT_META.dt;
+  document.getElementById('animTitle').textContent = `🎬 ${meta.title}`;
+  document.getElementById('animSub').textContent = meta.sub;
+  document.getElementById('fullAppLink').href = `https://bansmatch.github.io/pr-final-study/ml/?unit=${currentAnimUnit}`;
+
   const nb = document.getElementById('noteBox');
-  if (sl.notes) {
-    nb.style.display = 'block';
-    nb.textContent = '📝 投影片備忘錄：\n' + sl.notes;
+  if (sl.notes) { nb.style.display = 'block'; nb.textContent = '📝 投影片備忘錄：\n' + sl.notes; }
+  else { nb.style.display = 'none'; }
+}
+
+function drawMiniAnim() {
+  const cv = document.getElementById('miniCanvas');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const d = userDark;
+  const bg = d ? '#0b0d13' : '#f8fafc', fg = d ? '#f1f5f9' : '#0f172a', mut = d ? '#94a3b8' : '#64748b';
+  const blue = d ? '#60a5fa' : '#2563eb', org = d ? '#fb923c' : '#ea580c', grn = d ? '#4ade80' : '#16a34a';
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  const t = animTick * 0.04;
+  if (currentAnimUnit === 'kmeans') {
+    const step = Math.floor(t) % 3;
+    const c1 = [w * (0.28 + 0.04 * Math.sin(t)), h * 0.45];
+    const c2 = [w * (0.72 - 0.04 * Math.sin(t)), h * 0.55];
+    const pts = [[0.2,0.3,0],[0.25,0.6,0],[0.35,0.4,0],[0.3,0.7,0],[0.65,0.4,1],[0.75,0.6,1],[0.8,0.45,1],[0.7,0.72,1]];
+    pts.forEach(([fx, fy, g]) => {
+      const ctr = g === 0 ? c1 : c2;
+      if (step >= 1) { ctx.strokeStyle = (g === 0 ? blue : org) + '55'; ctx.beginPath(); ctx.moveTo(fx*w, fy*h); ctx.lineTo(ctr[0], ctr[1]); ctx.stroke(); }
+      ctx.fillStyle = g === 0 ? blue : org; ctx.beginPath(); ctx.arc(fx*w, fy*h, 5, 0, Math.PI*2); ctx.fill();
+    });
+    [c1, c2].forEach(([cx, cy], i) => {
+      ctx.fillStyle = i === 0 ? blue : org; ctx.strokeStyle = fg; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy-9); ctx.lineTo(cx+8, cy+6); ctx.lineTo(cx-8, cy+6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText(['步驟 1：放置群中心', '步驟 2：指派最近中心', '步驟 3：更新中心位置'][step], 14, 22);
+  } else if (currentAnimUnit === 'dbscan') {
+    const pts = [[0.22,0.5],[0.28,0.45],[0.33,0.52],[0.38,0.48],[0.44,0.55],[0.78,0.28]];
+    const idx = Math.floor(t * 1.2) % pts.length;
+    const ap = pts[idx];
+    ctx.strokeStyle = blue; ctx.fillStyle = blue + '20'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(ap[0]*w, ap[1]*h, 46, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    pts.forEach(([fx, fy], i) => {
+      const isNoise = i === 5;
+      ctx.fillStyle = isNoise ? org : blue;
+      ctx.beginPath(); ctx.arc(fx*w, fy*h, 5.5, 0, Math.PI*2); ctx.fill();
+      if (isNoise) { ctx.fillStyle = org; ctx.font = '12px sans-serif'; ctx.fillText('雜訊 (-1)', fx*w + 10, fy*h + 4); }
+    });
+    ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText(idx === 5 ? '鄰居不足 min_samples → 標記為 -1' : 'eps 半徑內夠密集 → 核心點擴張！', 14, 22);
+  } else if (currentAnimUnit === 'knnsvm') {
+    const qx = w * (0.5 + 0.14 * Math.sin(t)), qy = h * 0.5;
+    const pts = [[0.22,0.3,0],[0.30,0.68,0],[0.36,0.45,0],[0.64,0.35,1],[0.70,0.65,1],[0.78,0.48,1]];
+    ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w*0.5, 25); ctx.lineTo(w*0.5, h-20); ctx.stroke();
+    ctx.setLineDash([4,4]); ctx.strokeStyle = mut;
+    ctx.beginPath(); ctx.moveTo(w*0.42, 25); ctx.lineTo(w*0.42, h-20); ctx.moveTo(w*0.58, 25); ctx.lineTo(w*0.58, h-20); ctx.stroke();
+    ctx.setLineDash([]);
+    pts.forEach(([fx, fy, c]) => {
+      ctx.fillStyle = c === 0 ? blue : org; ctx.beginPath(); ctx.arc(fx*w, fy*h, 5.5, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(qx, qy, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText(`黑點測試樣本即時預測：${qx < w*0.5 ? '類別 A (藍)' : '類別 B (橘)'}`, 14, 22);
+  } else if (currentAnimUnit === 'ensemble') {
+    const round = Math.floor(t) % 3;
+    for (let i = 0; i < 8; i++) {
+      const x = w * (0.12 + i * 0.11), y = h * 0.54;
+      const isOob = (i + round) % 3 === 0;
+      ctx.fillStyle = isOob ? bg : blue; ctx.strokeStyle = isOob ? org : blue; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isOob ? org : '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(isOob ? 'OOB' : `#${i+1}`, x, y + 4);
+    }
+    ctx.textAlign = 'left'; ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText(`Bagging 第 ${round+1} 輪平行抽樣（橘框 OOB ≈ 36.8% 沒被抽中）`, 14, 24);
+  } else if (currentAnimUnit === 'dt') {
+    const dStep = Math.floor(t) % 3;
+    ctx.strokeStyle = mut; ctx.strokeRect(w*0.1, 28, w*0.8, h-46);
+    ctx.fillStyle = blue + '18'; ctx.fillRect(w*0.1, 28, w*0.4, h-46);
+    ctx.fillStyle = org + '18'; ctx.fillRect(w*0.5, 28, w*0.4, h-46);
+    if (dStep >= 1) { ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w*0.5, 28); ctx.lineTo(w*0.5, h-18); ctx.stroke(); }
+    if (dStep >= 2) { ctx.strokeStyle = org; ctx.beginPath(); ctx.moveTo(w*0.1, h*0.55); ctx.lineTo(w*0.5, h*0.55); ctx.stroke(); }
+    ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText(['深度 0：未切分', '深度 1：垂直切一刀', '深度 2：再切水平一刀形成矩形區域'][dStep], 14, 20);
+  } else if (currentAnimUnit === 'lr') {
+    const cVal = 1.2 + 1.5 * (0.5 + 0.5 * Math.sin(t));
+    ctx.strokeStyle = mut; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(30, h*0.5); ctx.lineTo(w-30, h*0.5); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = blue; ctx.lineWidth = 3; ctx.beginPath();
+    for (let px = 30; px <= w - 30; px += 4) {
+      const z = ((px - w*0.5) / (w*0.12)) * cVal;
+      const py = h*0.85 - (1 / (1 + Math.exp(-z))) * h*0.70;
+      if (px === 30) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText(`Sigmoid 機率曲線（目前 C = ${cVal.toFixed(1)}，C 越大轉折越陡）`, 14, 22);
   } else {
-    nb.style.display = 'none';
+    const g = (x, mu, sd) => Math.exp(-0.5 * ((x-mu)/sd)**2);
+    [ [3.2, 0.85, blue], [5.8, 0.9, org] ].forEach(([mu, sd, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let px = 30; px <= w - 30; px += 4) {
+        const xv = 1 + ((px - 30) / (w - 60)) * 7;
+        const py = h*0.84 - g(xv, mu, sd) * h*0.62;
+        if (px === 30) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+    const xPos = 30 + (0.5 + 0.35 * Math.sin(t)) * (w - 60);
+    ctx.strokeStyle = fg; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(xPos, 24); ctx.lineTo(xPos, h*0.84); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = mut; ctx.font = '12px sans-serif';
+    ctx.fillText('GaussianNB：對照測試點在兩條鐘形曲線的高低決定分類', 14, 20);
   }
 }
+
+setInterval(() => { if (!animPaused) { animTick++; drawMiniAnim(); } }, 60);
+document.getElementById('animPlayBtn').onclick = () => {
+  animPaused = !animPaused;
+  document.getElementById('animPlayBtn').textContent = animPaused ? '▶ 播放動畫' : '⏸ 暫停動畫';
+};
 
 function go(delta) {
   const total = decks[curDeckIdx].slides.length;
   const next = curSlideIdx + delta;
-  if (next >= 0 && next < total) { curSlideIdx = next; renderSlide(); }
+  if (next >= 0 && next < total) { curSlideIdx = next; renderSlide(); drawMiniAnim(); }
 }
 document.getElementById('prevBtn').onclick = () => go(-1);
 document.getElementById('nextBtn').onclick = () => go(1);
 document.getElementById('jumpIn').onchange = e => {
   const v = Math.max(1, Math.min(decks[curDeckIdx].slides.length, +e.target.value || 1));
-  curSlideIdx = v - 1; renderSlide();
+  curSlideIdx = v - 1; renderSlide(); drawMiniAnim();
 };
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') go(-1);
@@ -214,6 +361,7 @@ document.getElementById('pptxStage').addEventListener('touchend', e => {
 
 renderTabs();
 renderSlide();
+drawMiniAnim();
 </script>
 </body>
 </html>
